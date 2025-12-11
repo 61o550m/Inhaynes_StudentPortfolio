@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+
+<section class="about-wrapper">
+    <div class="container about-grid">
+
+        <div class="about-textt fade-up">
+            <h1>About BUILDfolio</h1>
+
+            <p class="about-para para-1">
+                BUILDfolio is a simple and user-friendly platform designed to help 
+                students organize and present their academic projects. It serves as a centralized 
+                space where students can upload their works, write descriptions, and build a 
+                portfolio with ease.
+            </p>
+
+            <p class="about-para para-2">
+                This website was developed as a project for the course <b>Integrative Programming</b>
+                by <b>Zyryll Inhaynes</b>, a 3rd Year BS Information Technology student of <b>FEU Cavite</b>. 
+                The goal is to help students create their portfolios easily by providing a simple, 
+                functional website they can use and manage.
+            </p>
+
+            <p class="about-para para-3">
+                Beyond academic requirements, the website aims to help students prepare for
+                internships and future employment. By compiling their projects neatly and professionally,
+                users can display their skills and growth throughout their academic journey.
+            </p>
+        </div>
+
+        <div class="about-imagee slide-right">
+            <img src="{{ url_for('static', filename='uploads/title.png') }}" alt="About image">
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

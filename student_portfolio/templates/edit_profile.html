@@ -1,0 +1,100 @@
+{% extends "layout.html" %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+
+<div class="edit-profile-wrapper">
+
+    <h2 class="edit-title">Edit Profile</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="edit-form">
+
+        
+        <label>Name</label>
+        <input type="text" name="username" value="{{ user.username }}" required>
+
+        <label>Course</label>
+        <input type="text" name="course" value="{{ user.course or '' }}">
+
+        <label>Bio</label>
+        <textarea name="bio">{{ user.bio or '' }}</textarea>
+
+        
+        <label>Skills</label>
+        <input type="text" name="skills" value="{{ user.skills or '' }}" 
+               placeholder="e.g. HTML, CSS, Python">
+
+        <label>Contact Gmail</label>
+        <input type="email" name="gmail" value="{{ user.gmail or '' }}" 
+               placeholder="yourgmail@gmail.com">
+
+        
+        <label>Current Profile Picture</label>
+        <img id="currentProfileImg"
+             src="{{ url_for('static', filename='uploads/' + (user.profile_image or 'placeholder.png')) }}"
+             style="width:160px; border-radius:10px; display:block; margin-bottom:12px;">
+
+        <label>Change Profile Picture</label>
+        <input type="file" name="profile_image" accept="image/*" onchange="previewProfile(event)">
+
+        <img id="profilePreview"
+             style="display:none; width:160px; margin-top:12px; border-radius:10px;">
+
+        <hr class="separator" style="margin:25px 0;">
+
+      
+        <label>Current Banner Image</label>
+        <img id="currentBannerImg"
+             src="{{ url_for('static', filename='uploads/' + (user.banner_image or 'placeholder.png')) }}"
+             style="width:100%; max-width:160px; border-radius:10px; display:block; margin-bottom:12px;">
+
+        <label>Change Banner Image</label>
+        <input type="file" name="banner_image" accept="image/*" onchange="previewBanner(event)">
+
+        <img id="bannerPreview"
+             style="display:none; width:100%; max-width:600px; margin-top:12px; border-radius:10px;">
+
+       
+        <label>Upload Resume (PDF Only)</label>
+        <input type="file" name="resume_file" accept="application/pdf">
+
+
+        <button type="submit" class="save-btn">Save Changes</button>
+
+    </form>
+
+</div>
+
+<script>
+function previewProfile(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById("profilePreview");
+    const current = document.getElementById("currentProfileImg");
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+        current.style.opacity = "0.4";
+    } else {
+        preview.style.display = "none";
+        current.style.opacity = "1";
+    }
+}
+
+function previewBanner(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById("bannerPreview");
+    const current = document.getElementById("currentBannerImg");
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+        current.style.opacity = "0.4";
+    } else {
+        preview.style.display = "none";
+        current.style.opacity = "1";
+    }
+}
+</script>
+
+{% endblock %}

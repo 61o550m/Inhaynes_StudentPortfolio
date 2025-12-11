@@ -1,0 +1,150 @@
+{% extends "layout.html" %}
+{% block title %}{{ user.username }}'s Portfolio{% endblock %}
+
+{% block content %}
+
+<div class="profile-top-wrapper">
+    <div class="banner-container fade-up">
+        <img class="banner-img"
+             src="{{ url_for('static', filename='uploads/' + (user.banner_image or 'placeholder.png')) }}">
+    </div>
+
+    <img class="profile-img fade-up"
+         src="{{ url_for('static', filename='uploads/' + (user.profile_image or 'placeholder.png')) }}">
+</div>
+
+<div class="profile-header">
+    <div class="profile-info">
+        <h1 class="profile-name fade-up">{{ user.username }}</h1>
+        <p class="profile-course fade-up">{{ user.course or "None" }}</p>
+        <p class="profile-bio fade-up">{{ user.bio or "No bio provided" }}</p>
+        <p class="profile-skills fade-up">
+    <strong>Skills:</strong> {{ user.skills or "Not provided" }}
+</p>
+
+<p class="profile-gmail fade-up">
+    <strong>Gmail:</strong> {{ user.gmail or "None" }}
+</p>
+    {% if user.resume %}
+    <p class="profile-resume fade-up">
+        <a href="{{ url_for('static', filename='uploads/' + user.resume) }}" class="resume-btn" 
+           target="_blank">Download Resume</a>
+    </p>
+{% endif %}
+
+
+    </div>
+
+    <div class="edit-btn-wrapper fade-up">
+        <a href="{{ url_for('download_portfolio', username=user.username) }}" class="edit-profile-btn">
+            Download PDF
+        </a>
+    </div>
+
+
+</div>
+
+<hr class="separator">
+
+<h2 class="projects-title fade-up">Projects & Accomplishments</h2>
+
+
+<div class="project-filter">
+    <label>Filter:</label>
+    <select id="filterSelect">
+        <option value="all">All</option>
+
+        {% for c in categories %}
+        <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+
+{% if projects %}
+<div class="projects-grid">
+    {% for p in projects %}
+    <div class="project-card fade-up"
+         onclick="openPubProject(this)"
+         data-title="{{ p.title }}"
+         data-category="{{ p.category or 'Uncategorized' }}"
+         data-desc="{{ p.description }}"
+         data-date="{{ p.date_posted.strftime('%b %d, %Y') }}"
+         data-img="{{ url_for('static', filename='uploads/' + (p.image_file or 'placeholder.png')) }}">
+
+        <img src="{{ url_for('static', filename='uploads/' + (p.image_file or 'placeholder.png')) }}"
+             class="project-img">
+
+        <h3 class="project-title">{{ p.title }}</h3>
+
+        <p class="project-desc">
+            {{ p.description[:120] }}
+            {% if p.description|length > 120 %}
+            ... <span class="read-more">Read more</span>
+            {% endif %}
+        </p>
+
+        <p class="proj-date">{{ p.date_posted.strftime('%b %d, %Y') }}</p>
+
+        <p class="proj-cat">Category: {{ p.category or "Uncategorized" }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="no-projects fade-up">This user has no projects yet.</p>
+{% endif %}
+
+<hr class="separator">
+
+
+<div class="pm-overlay" id="pmOverlay" style="display:none;">
+    <div class="pm-box">
+        <span class="pm-close" onclick="closePM()">×</span>
+
+        <img id="pmImg" class="pm-img">
+        <h2 id="pmTitle"></h2>
+        <p id="pmCategory" style="font-weight:600;"></p>
+        <p id="pmDate" class="pm-date"></p>
+        <p id="pmDesc"></p>
+    </div>
+</div>
+
+
+<script>
+function openPubProject(card) {
+    document.getElementById("pmImg").src = card.dataset.img;
+    document.getElementById("pmTitle").textContent = card.dataset.title;
+    document.getElementById("pmCategory").textContent = 
+        "Category: " + (card.dataset.category || "Uncategorized");
+    document.getElementById("pmDate").textContent = card.dataset.date;
+    document.getElementById("pmDesc").textContent = card.dataset.desc;
+
+    document.getElementById("pmOverlay").style.display = "flex";
+}
+
+function closePM() {
+    document.getElementById("pmOverlay").style.display = "none";
+}
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+    const filterSelect = document.getElementById("filterSelect");
+    const cards = document.querySelectorAll(".project-card");
+
+    filterSelect.addEventListener("change", () => {
+        const selected = filterSelect.value.toLowerCase();
+
+        cards.forEach(card => {
+            const cardCategory = (card.dataset.category || "").toLowerCase();
+
+            card.style.display =
+                selected === "all" || selected === cardCategory
+                ? "block"
+                : "none";
+        });
+    });
+});
+</script>
+
+{% endblock %}

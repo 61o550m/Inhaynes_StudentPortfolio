@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+
+  <div class="hero-text slide-left">
+    <h1>STUDENT</h1>
+    <h1>PORTFOLIO</h1>
+    <h1>BUILDER</h1>
+  </div>
+
+    <img class="hero-butler"
+       src="{{ url_for('static', filename='uploads/butler.png') }}"
+       alt="Butler">
+
+ <div class="hero-bottom">
+
+  <div class="hero-left-panel fade-up delay-1">
+    <h2>Here’s the Butler</h2>
+    <p>Your assistant to help you build your portfolio in BUILDfolio.</p>
+
+    <div class="hero-decor">
+      <div class="decor-square"></div>
+      <div class="decor-rect"></div>
+    </div>
+
+    <a class="learn-more fade-up delay-3" href="#steps">Learn More</a>
+  </div>
+
+  <div class="hero-right-bar fade-up delay-2"></div>
+
+</div>
+
+</section>
+
+<section id="steps" class="three-panels">
+  <div class="hero-separator"></div>
+  <div class="container">
+    <h2 class="step-heading reveal">Steps to Create Your Portfolio</h2>
+
+    <div class="panels-row">
+      <figure class="panel-card reveal">
+        <img src="{{ url_for('static', filename='uploads/usa.png') }}" alt="step 1">
+        <figcaption class="caption">1. Register an account</figcaption>
+      </figure>
+
+      <figure class="panel-card reveal">
+        <img src="{{ url_for('static', filename='uploads/edit.png') }}" alt="step 2">
+        <figcaption class="caption">2. Edit your profile</figcaption>
+      </figure>
+
+      <figure class="panel-card reveal">
+        <img src="{{ url_for('static', filename='uploads/upload.png') }}" alt="step 3">
+        <figcaption class="caption">3. Upload your projects</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="about-section reveal">
+  <div class="container about-container">
+
+    <div class="about-image">
+      <img src="{{ url_for('static', filename='uploads/bgcomic.png') }}" 
+           alt="about image" class="about-main-img">
+
+      <img src="{{ url_for('static', filename='uploads/group.png') }}" 
+           alt="overlay" class="about-overlay-img">
+
+      <div class="about-text">
+        Create your portfolio easily and customize your work the way you want with BUILDfolio.
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<section class="cta-panel reveal">
+  <div class="container cta-container">
+
+    <div class="cta-image">
+      <img src="{{ url_for('static', filename='uploads/bgcomic.png') }}" alt="cta image">
+
+      <div class="cta-text">
+        <h2>Start building your portfolio today.</h2>
+        <p>It only takes a few minutes to set up.</p>
+
+        <a href="#" class="cta-btn-overlay" id="openLoginFromCTA">
+          Get Started
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

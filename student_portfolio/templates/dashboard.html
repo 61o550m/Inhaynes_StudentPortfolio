@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dash-banner">
+    <img src="{{ url_for('static', filename='uploads/bgcomic.png') }}" class="dash-banner-img">
+
+    <div class="banner-left">
+        <img src="{{ url_for('static', filename='uploads/happy.png') }}" class="welcome-icon">
+        <h2 class="dash-welcome">Welcome back, {{ current_user.username }}!</h2>
+    </div>
+
+    <a href="{{ url_for('public_portfolio', username=current_user.username) }}" 
+       class="view-portfolio-btn">View My Portfolio</a>
+</div>
+
+<hr class="dash-separator">
+
+<h2 class="dash-title">Your Recent Projects</h2>
+
+{% if projects %}
+<div class="project-list">
+
+    {% for p in projects %}
+    <div class="project-row"
+         onclick="openDashProject(this)"
+         data-title="{{ p.title }}"
+         data-desc="{{ p.description }}"
+         data-date="{{ p.date_posted.strftime('%b %d, %Y') }}"
+         data-category="{{ p.category or 'Uncategorized' }}"
+         data-img="{{ url_for('static', filename='uploads/' + (p.image_file or 'placeholder.png')) }}">
+
+        <img src="{{ url_for('static', filename='uploads/' + (p.image_file or 'placeholder.png')) }}"
+             class="proj-thumb">
+
+        <div class="proj-info">
+            <h3 class="proj-name">{{ p.title }}</h3>
+
+            <!-- DATE -->
+            <p class="proj-date">{{ p.date_posted.strftime('%b %d, %Y') }}</p>
+
+
+            <!-- DESCRIPTION PREVIEW -->
+            <p class="proj-desc">
+                {{ p.description[:140] }}
+                {% if p.description|length > 140 %}
+                    ... <span class="read-more">Read more</span>
+                {% endif %}
+            </p>
+
+                        <!-- CATEGORY BELOW TITLE -->
+            <p class="proj-category" style="font-style:italic; font-weight:bold; margin-bottom:6px;">
+                Category: {{ p.category or "Uncategorized" }}
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('edit_project', id=p.id) }}" 
+           class="proj-btn" 
+           onclick="event.stopPropagation()">Edit</a>
+
+    </div>
+    {% endfor %}
+
+</div>
+{% else %}
+    <p class="no-projects">You have no projects yet.</p>
+{% endif %}
+
+<hr class="dash-separator">
+
+<!-- MODAL -->
+<div class="pm-overlay" id="pmOverlay" style="display:none;">
+    <div class="pm-box">
+        <span class="pm-close" onclick="closePM()">×</span>
+
+        <img id="pmImg" class="pm-img" style="width:100%; border-radius:10px; margin-bottom:15px;">
+
+        <h2 id="pmTitle"></h2>
+
+        <!-- CATEGORY ADDED HERE -->
+        <p id="pmCategory" style="font-weight:bold; font-style:italic; margin-bottom:8px;"></p>
+
+        <p id="pmDate" style="opacity:0.7; margin-top:-5px;"></p>
+
+        <p id="pmDesc"></p>
+    </div>
+</div>
+
+<script>
+function openDashProject(card) {
+
+    document.getElementById("pmImg").src = card.dataset.img;
+    document.getElementById("pmTitle").textContent = card.dataset.title;
+
+    // SHOW CATEGORY IN MODAL
+    document.getElementById("pmCategory").textContent =
+        "Category: " + (card.dataset.category || "Uncategorized");
+
+    document.getElementById("pmDate").textContent = card.dataset.date;
+    document.getElementById("pmDesc").textContent = card.dataset.desc;
+
+    document.getElementById("pmOverlay").style.display = "flex";
+}
+
+function closePM() {
+    document.getElementById("pmOverlay").style.display = "none";
+}
+</script>
+
+{% endblock %}

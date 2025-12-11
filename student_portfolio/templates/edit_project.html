@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% block title %}Edit Project{% endblock %}
+
+{% block content %}
+
+<div class="edit-project-wrapper">
+
+    <h2 class="edit-project-title">Edit Projects & Accomplishments</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="edit-project-form">
+
+        <label>Title</label>
+        <input type="text" name="title" value="{{ project.title }}" required>
+
+        <label>Description</label>
+        <textarea name="description">{{ project.description }}</textarea>
+
+        <label>Category</label>
+<input type="text" name="category" 
+       value="{{ project.category or '' }}" 
+       placeholder="e.g. Digital Art, Animation, Web Dev">
+
+
+
+        <label>Current Image</label>
+        <img id="currentImage"
+             src="{{ url_for('static', filename='uploads/' + (project.image_file or 'placeholder.png')) }}"
+             style="width:200px; border-radius:10px; display:block; margin-bottom:12px;">
+
+        <label>Change Image</label>
+        <input type="file" name="image" accept="image/*" onchange="previewEditImage(event)">
+
+        <img id="imagePreview"
+             style="display:none; width:200px; margin-top:12px; border-radius:10px;">
+
+        <button type="submit" class="save-btn">Save</button>
+
+    </form>
+
+</div>
+
+<script>
+function previewEditImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById("imagePreview");
+    const current = document.getElementById("currentImage");
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+        current.style.opacity = "0.4";  
+    } else {
+        preview.style.display = "none";
+        current.style.opacity = "1";
+    }
+}
+</script>
+
+{% endblock %}

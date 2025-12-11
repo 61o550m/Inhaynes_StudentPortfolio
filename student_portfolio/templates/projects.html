@@ -1,0 +1,132 @@
+{% extends "layout.html" %}
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+
+<div class="add-project-card fade-up">
+
+    <h2 class="sec-titlefirst fade-up">Add New Projects & Accomplishments</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="project-form">
+
+        <label>Title</label>
+        <input type="text" name="title" required>
+
+        <label>Description</label>
+        <textarea name="description"></textarea>
+
+        <label>Category</label>
+        <input type="text" name="category" placeholder="e.g. Digital Art, Animation, Web Dev">
+
+        <label>Project Image</label>
+        <input type="file" name="image" accept="image/*" onchange="previewImage(event)">
+
+        <img id="imagePreview" style="display:none; width:180px; margin-top:12px; border-radius:10px;">
+
+        <button type="submit" class="btn-black">Add Project</button>
+
+    </form>
+</div>
+
+<hr class="separator">
+
+<h2 class="sec-title fade-up">Your Projects & Accomplishments</h2>
+
+{% if projects %}
+<div class="project-list-ui">
+
+    {% for p in projects %}
+    <div class="project-row-ui"
+         onclick="openProject(this)"
+         data-title="{{ p.title }}"
+         data-desc="{{ p.description }}"
+         data-date="{{ p.date_posted.strftime('%b %d, %Y') }}"
+         data-category="{{ p.category or 'Uncategorized' }}"
+         data-img="{{ url_for('static', filename='uploads/' + (p.image_file or 'placeholder.png')) }}">
+
+        <img src="{{ url_for('static', filename='uploads/' + (p.image_file or 'placeholder.png')) }}"
+             class="project-thumb-ui">
+
+        <div class="project-info-ui">
+            <h3 class="p-title">{{ p.title }}</h3>
+            <p class="p-date">{{ p.date_posted.strftime('%b %d, %Y') }}</p>
+
+            <p class="p-desc">
+                {{ p.description[:120] }}
+                {% if p.description|length > 120 %}
+                    ... <span class="read-more">Read more</span>
+                {% endif %}
+            </p>
+
+            <!-- DISPLAY CATEGORY BELOW -->
+            <p class="p-category" style=" font-style: italic; font-weight: 600;">Category:{{ p.category or "Uncategorized" }}</p>
+        </div>
+
+        <div class="p-actions" onclick="event.stopPropagation()">
+            <a href="{{ url_for('edit_project', id=p.id) }}" class="btn-line">Edit</a>
+            <a href="{{ url_for('delete_project', id=p.id) }}"
+               class="btn-line delete"
+               onclick="return confirm('Delete this project?')">
+               Delete
+            </a>
+        </div>
+
+    </div>
+    {% endfor %}
+
+</div>
+{% else %}
+<p class="no-projects">No projects yet.</p>
+{% endif %}
+
+<hr class="separator">
+
+<!-- MODAL -->
+<div class="pm-overlay" id="pmOverlay" style="display:none;">
+    <div class="pm-box">
+        <span class="pm-close" onclick="closePM()">×</span>
+
+        <img id="pmImg" class="pm-img" style="width:100%; border-radius:10px; margin-bottom:15px;">
+
+        <h2 id="pmTitle"></h2>
+
+        <!-- CATEGORY DISPLAY -->
+        <p id="pmCategory" style="font-weight:bold; font-style:italic; margin-bottom:8px;"></p>
+
+        <p id="pmDate" style="opacity:0.7; margin-top:-5px;"></p>
+        <p id="pmDesc"></p>
+    </div>
+</div>
+
+<script>
+function previewImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('imagePreview');
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    } else {
+        preview.style.display = "none";
+    }
+}
+
+function openProject(card) {
+    document.getElementById("pmImg").src = card.dataset.img;
+    document.getElementById("pmTitle").textContent = card.dataset.title;
+
+    // SHOW CATEGORY
+    document.getElementById("pmCategory").textContent =
+        "Category: " + (card.dataset.category || "Uncategorized");
+
+    document.getElementById("pmDate").textContent = card.dataset.date;
+    document.getElementById("pmDesc").textContent = card.dataset.desc;
+
+    document.getElementById("pmOverlay").style.display = "flex";
+}
+
+function closePM() {
+    document.getElementById("pmOverlay").style.display = "none";
+}
+</script>
+
+{% endblock %}

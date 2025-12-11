@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{% endblock %} - BUILDfolio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    
+    <div class="nav-left">
+      <a href="{{ url_for('home') }}" class="logo-text">
+        <img src="{{ url_for('static', filename='uploads/logo3.png') }}" 
+             alt="Logo" 
+             class="nav-logo">
+      </a>
+    </div>
+
+    <nav class="nav-center">
+
+      {% if current_user.is_authenticated %}
+      
+        <a class="nav-link {{ 'active' if request.endpoint == 'home' else '' }}" 
+           href="{{ url_for('home') }}">Home</a>
+
+        <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' else '' }}" 
+           href="{{ url_for('dashboard') }}">Dashboard</a>
+
+        <a class="nav-link {{ 'active' if request.endpoint == 'search' else '' }}" 
+           href="{{ url_for('search') }}">Search</a>
+
+        <a class="nav-link {{ 'active' if request.endpoint == 'profile' else '' }}" 
+           href="{{ url_for('profile') }}">Profile</a>
+
+        <a class="nav-link {{ 'active' if request.endpoint == 'projects' else '' }}" 
+           href="{{ url_for('projects') }}">Projects</a>
+
+      {% else %}
+
+        <a class="nav-link {{ 'active' if request.endpoint == 'home' else '' }}" 
+           href="{{ url_for('home') }}">Home</a>
+
+        <a class="nav-link {{ 'active' if request.endpoint == 'search' else '' }}" 
+           href="{{ url_for('search') }}">Search</a>
+
+        <a class="nav-link {{ 'active' if request.endpoint == 'about' else '' }}" 
+           href="{{ url_for('about') }}">About</a>
+
+      {% endif %}
+
+    </nav>
+
+    <div class="nav-right">
+      {% if current_user.is_authenticated %}
+        <a class="nav-btn nav-btn-plain" href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a class="nav-btn nav-btn-plain" href="#" onclick="openLogin()">Login</a>
+        <a class="nav-btn nav-btn-plain" href="#" onclick="openRegister()">Register</a>
+      {% endif %}
+    </div>
+
+  </div>
+</header>
+
+
+
+<div id="auth-modal" class="auth-overlay hidden">
+    <div class="auth-card">
+
+        <button class="auth-close" onclick="closeAuthModal()">✕</button>
+
+        <h2 id="auth-title">Login</h2>
+
+        <form id="auth-form" method="POST">
+
+            <div id="auth-extra-fields"></div>
+
+            <label>Email</label>
+            <input type="email" name="email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" required>
+
+            <button class="auth-btn" type="submit">Login</button>
+
+        </form>
+
+        <p id="auth-switch"></p>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-overlay">
+      {% for category, message in messages %}
+        {% if category == 'success' %}
+          <div class="flash-toast">{{ message }}</div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+
+
+<main class="site-main">
+
+  {% block content %}{% endblock %}
+</main>
+
+
+<footer class="site-footer">
+        <p>
+      © 2025 
+      <a href="{{ url_for('about') }}">BUILDfolio</a> 
+      | Student Portfolio Builder
+    </p>
+</footer>
+
+
+
+<div id="projectModal" class="pm-overlay" style="display:none;">
+    <div class="pm-box">
+        <span class="pm-close" onclick="closeProjectModal()">&times;</span>
+
+        <img id="pm-img" class="pm-img">
+
+        <h2 id="pm-title"></h2>
+        <p id="pm-date" class="pm-date"></p>
+        <p id="pm-desc" class="pm-desc"></p>
+    </div>
+</div>
+
+<style>
+.pm-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+.pm-box {
+    background: white;
+    width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 12px;
+}
+.pm-close {
+    font-size: 36px;       
+    font-weight: 700;    
+    cursor: pointer;
+    float: right;
+    margin-top: -10px;
+    margin-right: -5px;
+    color: #333;
+    transition: 0.2s ease;
+}
+
+.pm-close:hover {
+    color: #000;
+    transform: scale(1.15);
+}
+
+.pm-img { width: 100%; border-radius: 10px; }
+.pm-date { color:#777; font-size:14px; margin-bottom:10px; }
+</style>
+
+
+<script>
+function openLogin() {
+    const modal = document.getElementById("auth-modal");
+    modal.classList.remove("hidden");
+
+    document.getElementById("auth-title").innerText = "Login";
+    document.getElementById("auth-form").action = "{{ url_for('login') }}";
+    document.getElementById("auth-extra-fields").innerHTML = "";
+    document.querySelector(".auth-btn").innerText = "Login";
+
+    document.getElementById("auth-switch").innerHTML =
+        `No account? <a href="#" onclick="openRegister()">Register</a>`;
+}
+
+function openRegister() {
+    const modal = document.getElementById("auth-modal");
+    modal.classList.remove("hidden");
+
+    document.getElementById("auth-title").innerText = "Register";
+    document.getElementById("auth-form").action = "{{ url_for('register') }}";
+
+    document.getElementById("auth-extra-fields").innerHTML = `
+        <label>Name</label>
+        <input type="text" name="username" required>
+    `;
+    document.querySelector(".auth-btn").innerText = "Register";
+
+    document.getElementById("auth-switch").innerHTML =
+        `Already have an account? <a href="#" onclick="openLogin()">Login</a>`;
+}
+
+function closeAuthModal() {
+    document.getElementById("auth-modal").classList.add("hidden");
+}
+
+document.getElementById("openLoginFromCTA").addEventListener("click", (e) => {
+    e.preventDefault();
+    openLogin();  
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    const reveals = document.querySelectorAll(".reveal");
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("show");
+            }
+        });
+    }, { threshold: 0.2 });
+
+    reveals.forEach(el => observer.observe(el));
+});
+
+document.addEventListener("click", function(e) {
+    if (e.target.classList.contains("read-more")) {
+        e.target.closest(".project-card").click();
+    }
+});
+
+function openProjectModal(el) {
+    console.log("Modal triggered");  
+    const title = el.dataset.title;
+    const desc  = el.dataset.desc;
+    const img   = el.dataset.img;
+    const date  = el.dataset.date;
+
+    document.getElementById("pm-title").textContent = title;
+    document.getElementById("pm-desc").textContent  = desc;
+    document.getElementById("pm-img").src           = img;
+    document.getElementById("pm-date").textContent  = "Posted on " + date;
+
+    document.getElementById("projectModal").style.display = "flex";
+}
+
+function closeProjectModal() {
+    document.getElementById("projectModal").style.display = "none";
+}
+
+document.addEventListener("click", function(e) {
+    if (e.target.classList.contains("read-more")) {
+        e.target.closest(".project-card, .project-row-ui").click();
+    }
+});
+
+
+
+</script>
+
+</body>
+</html>
